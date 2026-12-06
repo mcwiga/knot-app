@@ -9,11 +9,12 @@ import {
   map,
   Observable,
 } from 'rxjs';
-import { KnotNumbers, TrajectoryResponse } from './model/trajectory-response.model';
+import { KnotNumbers, TrajectoryResponse, LorenzTrajectoryResponse} from './model/trajectory-response.model';
 
 @Service()
 export class DynamicalSystem {
-  private url = 'http://127.0.0.1:8000/api/trajectory';
+  private torusKnotUrl = 'http://127.0.0.1:8000/api/trajectory';
+  private lorenzKnotUrl = 'http://127.0.0.1:8000/api/lorenz';
   private knotNumbers: KnotNumbers = {
     p: 3,
     q: 5,
@@ -30,7 +31,15 @@ export class DynamicalSystem {
       q: q,
     };
     console.log('Making Request');
-    return this.httpService.post<TrajectoryResponse>(this.url, reqBody);
+    return this.httpService.post<TrajectoryResponse>(this.torusKnotUrl, reqBody);
+  }
+
+  getLorenzKnot(number_of_returns: number): Observable<LorenzTrajectoryResponse> {
+    const reqBody = {
+      number_of_returns: number_of_returns,
+    };
+    console.log('Making Request');
+    return this.httpService.post<LorenzTrajectoryResponse>(this.lorenzKnotUrl, reqBody);
   }
 
   updateKnotNumberP(p: number): void {

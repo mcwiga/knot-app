@@ -9,6 +9,12 @@ export interface TrajectoryResponse {
   closure_error: number;
 }
 
+export interface LorenzTrajectoryResponse {
+  number_of_returns: number;
+  trajectory: number[][];
+  crossing_states: number[][];
+}
+
 export interface KnotNumbers {
   p: number;
   q: number;

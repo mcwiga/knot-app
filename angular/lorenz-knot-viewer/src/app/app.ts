@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { KnotComponent } from './knot-component/knot-component';
 import { HeaderComponent } from './header-component/header-component';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [KnotComponent, HeaderComponent],
+  imports: [KnotComponent, HeaderComponent, RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

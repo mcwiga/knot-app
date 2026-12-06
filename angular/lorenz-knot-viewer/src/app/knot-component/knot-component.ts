@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { DynamicalSystem } from '../service/dynamical-system';
 import { catchError, debounce, EMPTY, Observable, tap } from 'rxjs';
+import { LorenzTrajectoryResponse } from '../service/model/trajectory-response.model';
+import { HeaderComponent } from '../header-component/header-component';
 
 interface TrajectoryResponse {
   p: number;
@@ -18,6 +20,7 @@ interface TrajectoryResponse {
 
 @Component({
   selector: 'app-knot-viewer',
+  imports: [HeaderComponent],
   standalone: true,
   templateUrl: './knot-component.html',
   styleUrl: './knot-component.scss',
@@ -63,7 +66,7 @@ export class KnotComponent implements AfterViewInit, OnDestroy {
       1000,
     );
 
-    this.camera.position.set(3, 0, 0);
+    this.camera.position.set(0, 0, -50); // was (3,0,0) for torus
 
     // Renderer
     this.renderer = new THREE.WebGLRenderer({

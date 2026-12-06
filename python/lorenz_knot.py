@@ -150,7 +150,7 @@ def augmented_system(t, w):
 # 5. Multiple shooting solver
 # ============================================================
 
-def refine_periodic_orbit(long_solution, candidate, n=N_RETURNS):
+def refine_periodic_orbit(long_solution, candidate, n):
 
     K = n
 
@@ -469,8 +469,8 @@ def plot_orbit(trajectory, crossing_states):
     plt.show()
 
 
-def get_knot_trajectory():
-    long_solution, candidates = find_candidates()
+def get_knot_trajectory(number_of_returns: int):
+    long_solution, candidates = find_candidates(n=number_of_returns)
 
     found_orbit = False
 
@@ -481,12 +481,14 @@ def get_knot_trajectory():
         try:
             nodes, T = refine_periodic_orbit(
                 long_solution,
-                candidate
+                candidate,
+                number_of_returns
             )
 
             trajectory, crossing_states = verify_orbit(
                 nodes,
-                T
+                T,
+                number_of_returns
             )
 
             found_orbit = True
@@ -507,34 +509,6 @@ def get_knot_trajectory():
 
 if __name__ == "__main__":
 
-    long_solution, candidates = find_candidates()
-
-    found_orbit = False
-
-    for i, candidate in enumerate(candidates):
-
-        print(f"\nTrying candidate {i + 1}...")
-
-        try:
-            nodes, T = refine_periodic_orbit(
-                long_solution,
-                candidate
-            )
-
-            trajectory, crossing_states = verify_orbit(
-                nodes,
-                T
-            )
-
-            found_orbit = True
-            break
-
-        except RuntimeError as error:
-            print("Candidate failed:", error)
-
-    if not found_orbit:
-        raise RuntimeError(
-            "No suitable orbit found. Increase the search duration."
-        )
+    trajectory, crossing_states = get_knot_trajectory(N_RETURNS)
 
     plot_orbit(trajectory, crossing_states)
