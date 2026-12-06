@@ -8,6 +8,8 @@
 
 # Node
 /node_modules
+/.venv
+/__pycache__
 npm-debug.log
 yarn-error.log
 
