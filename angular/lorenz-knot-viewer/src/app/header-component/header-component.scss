@@ -1,0 +1,36 @@
+.heading {
+    color: white;
+    text-align: center;
+}
+
+.numberInputs {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 16px 0;
+  justify-content: center;
+}
+
+.numberInput {
+  width: 90px;
+  padding: 10px 12px;
+  font-size: 16px;
+  text-align: center;
+
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #fff;
+
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.numberInput:focus {
+  border-color: #3f51b5;
+  box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.15);
+}
+
+.numberInput::placeholder {
+  color: #999;
+}

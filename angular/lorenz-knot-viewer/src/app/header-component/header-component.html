@@ -1,0 +1,19 @@
+<div class="heading">
+  <h1>Joe and Nikita and Tom and Michael Super Cool Knot Project</h1>
+  <div class="numberInputs">
+    <p>p-number: </p>
+    <input
+      matInput
+      class="numberInput"
+      (input)="this.updatePValue($event)"
+      [placeholder]="(dynamicsService.getKnotNumberP() | async)?.toString() ?? 'Enter a number'"
+    />
+    <p>q-number: </p>
+    <input
+      matInput
+      class="numberInput"
+      (input)="this.updateQValue($event)"
+      [placeholder]="(dynamicsService.getKnotNumberQ() | async)?.toString() ?? 'Enter a number'"
+    />
+  </div>
+</div>
