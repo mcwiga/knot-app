@@ -9,6 +9,7 @@
 # Node
 /node_modules
 /.venv
+*.svg
 /__pycache__
 npm-debug.log
 yarn-error.log
