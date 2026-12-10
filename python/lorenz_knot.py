@@ -7,8 +7,6 @@ from scipy.integrate import solve_ivp
 from scipy.optimize import least_squares
 from scipy.sparse import coo_matrix
 
-# from pyknotid.catalogue.getdb import download_database
-# download_database()
 
 
 # ============================================================
@@ -59,7 +57,7 @@ section_event.terminal = False
 # ============================================================
 
 def find_candidates(
-    duration=1000.0,
+    duration=600.0,
     transient=100.0,
     n=N_RETURNS,
     number_of_candidates=3
@@ -340,7 +338,6 @@ def refine_periodic_orbit(long_solution, candidate, n):
 # ============================================================
 
 def verify_orbit(nodes, T, n=N_RETURNS):
-
     K = len(nodes)
     dt = T / K
 
@@ -420,7 +417,6 @@ def verify_orbit(nodes, T, n=N_RETURNS):
         print(f"\nVerified numerically: exact return period {n}.")
     else:
         print("\nWarning: the orbit may have a smaller return period.")
-
     return trajectory, crossing_states
 
 
@@ -469,6 +465,11 @@ def plot_orbit(trajectory, crossing_states):
     plt.show()
 
 
+def get_snappy_info(orbit): 
+    k = Knot(orbit)
+    return k.determinant(), k.hyperbolic_volume(),k.identify()
+
+
 def get_knot_trajectory(number_of_returns: int):
     long_solution, candidates = find_candidates(n=number_of_returns)
 
@@ -507,8 +508,22 @@ def get_knot_trajectory(number_of_returns: int):
 # 8. Run everything
 # ============================================================
 
+
+def get_lorenz_knot(number_of_returns: int):
+    trajectory, crossing_states = get_knot_trajectory(number_of_returns)
+
+    orbit = np.concatenate(trajectory, axis=1)
+    determinant, hyperbolic_volume, knot_name = get_snappy_info(orbit.T) # type: ignore
+    snappy_info = {
+        "determinant": determinant,
+        "hyperbolic_volume": hyperbolic_volume,
+        "knot_name": knot_name
+    }
+
+    return trajectory, crossing_states, snappy_info
+
 if __name__ == "__main__":
 
     trajectory, crossing_states = get_knot_trajectory(N_RETURNS)
 
-    plot_orbit(trajectory, crossing_states)
+    #plot_orbit(trajectory, crossing_states)

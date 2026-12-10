@@ -1,0 +1,18 @@
+<div class="mainContent">
+  <span> {{ this.currentKnotName | async }}</span>
+
+  <div class="knotDiagram">
+    <span> Knot Diagram</span>
+    <div class="knotDiagramImage">
+      <img class="knotImage" [src]="this.dynamicalSystemService.knotDiagram$ | async" />
+    </div>
+  </div>
+  <div class="knotProperties">
+    <span style="font-size: 30px;"> Knot Properties</span>
+    <div class="knotPropertiesList">
+      @for (item of this.dynamicalSystemService.listOfProperties; track item.value) {
+        <span class="item">{{ item.name }} {{ item.value }}</span>
+      }
+    </div>
+  </div>
+</div>

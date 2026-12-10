@@ -13,8 +13,24 @@ export interface LorenzTrajectoryResponse {
   number_of_returns: number;
   trajectory: number[][];
   crossing_states: number[][];
+  snappy_info: SnappyInfo;
 }
 
+interface SnappyInfo {
+  hyperbolic_volume: number;
+  determinant: number;
+  knot_name: SnappyKnotData[];
+}
+
+interface SnappyKnotData {
+  __data__: {
+    alexander: string;
+    determinant: number;
+    hyperbolic_volume: number | string;
+    identifier: string;
+    min_crossings: number;
+  };
+}
 export interface KnotNumbers {
   p: number;
   q: number;

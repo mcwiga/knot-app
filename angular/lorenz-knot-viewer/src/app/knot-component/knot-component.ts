@@ -3,8 +3,7 @@ import { AfterViewInit, Component, ElementRef, inject, OnDestroy, ViewChild } fr
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { DynamicalSystem } from '../service/dynamical-system';
-import { catchError, debounce, EMPTY, Observable, tap } from 'rxjs';
-import { LorenzTrajectoryResponse } from '../service/model/trajectory-response.model';
+import { catchError, EMPTY, Observable, tap } from 'rxjs';
 import { HeaderComponent } from '../header-component/header-component';
 
 interface TrajectoryResponse {
@@ -66,7 +65,7 @@ export class KnotComponent implements AfterViewInit, OnDestroy {
       1000,
     );
 
-    this.camera.position.set(0, 0, -50); // was (3,0,0) for torus
+    this.camera.position.set(3, 0, 0); // was (3,0,0) for torus
 
     // Renderer
     this.renderer = new THREE.WebGLRenderer({

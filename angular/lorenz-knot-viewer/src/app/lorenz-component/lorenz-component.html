@@ -1,4 +1,14 @@
-<app-header-component></app-header-component>
-<div class="viewer">
-  <canvas #rendererCanvas></canvas>
+<div class="heading">The Lorenz System</div>
+<div class="content">
+  <p>Enter a number to generate the Lorenz knot with that many returns:</p>
+  <input matInput class="numberInput" (input)="this.updateLorenzKnot($event)" />
+</div>
+
+<div class="divider">
+  <div class="child knot-info"><app-knot-info-component></app-knot-info-component></div>
+  <div class="child">
+    <div class="viewer">
+      <canvas #rendererCanvas></canvas>
+    </div>
+  </div>
 </div>

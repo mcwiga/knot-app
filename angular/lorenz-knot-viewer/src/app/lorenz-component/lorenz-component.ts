@@ -4,11 +4,15 @@ import { AfterViewInit, Component, ElementRef, inject, OnDestroy, ViewChild } fr
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { DynamicalSystem } from '../service/dynamical-system';
-import { catchError, debounce, EMPTY, Observable, tap } from 'rxjs';
+import { BehaviorSubject, debounce, debounceTime, Subject, switchMap, tap } from 'rxjs';
 import { LorenzTrajectoryResponse } from '../service/model/trajectory-response.model';
+import { MatInput } from '@angular/material/input';
+import { FormsModule } from '@angular/forms';
+import { KnotInfoComponent } from '../knot-info-component/knot-info-component';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
-  imports: [HeaderComponent],
+  imports: [MatInput, FormsModule, KnotInfoComponent, AsyncPipe],
   selector: 'app-lorenz-component',
   styleUrl: './lorenz-component.scss',
   templateUrl: './lorenz-component.html',
@@ -28,16 +32,51 @@ export class LorenzComponent {
   private knotLine?: THREE.Line;
   private torusMesh?: THREE.Mesh;
 
+  private readonly lorenzKnotSubject = new BehaviorSubject<number>(5);
+  public lorenzKnot$ = this.lorenzKnotSubject.asObservable();
+
   private readonly dynamicalSystemService = inject(DynamicalSystem);
+  public imageUrl = new Subject<string | null>();
 
   ngAfterViewInit(): void {
     this.initialiseScene();
     this.animate();
+  }
 
-    this.dynamicalSystemService
-      .getLorenzKnot(18)
-      .pipe(tap((data) => this.drawLorenzKnot(data)))
+  ngOnInit(): void {
+    this.lorenzKnot$
+      .pipe(
+        debounceTime(1000),
+        tap((period) => this.getLorenzKnot(period)),
+      )
       .subscribe();
+
+    this.dynamicalSystemService.knotDiagram$.pipe(tap()).subscribe();
+  }
+
+  public getLorenzKnot(period: number): void {
+    this.dynamicalSystemService
+      .getLorenzKnot(period) // You can change the number of returns as needed
+      .pipe(
+        debounceTime(1000),
+        tap((data) => {
+          this.drawLorenzKnot(data);
+          this.dynamicalSystemService.updateKnotInfo(data);
+        }),
+        switchMap((data) =>
+          this.dynamicalSystemService.getKnotDiagram(
+            data.snappy_info.knot_name[0].__data__.identifier,
+          ),
+        ),
+        tap((image) => (this.dynamicalSystemService.knotDiagram$.next(URL.createObjectURL(image)))),
+      )
+      .subscribe();
+  }
+
+  public updateLorenzKnot(event: InputEvent): void {
+    const input = event.target as HTMLInputElement;
+    const q = Number(input.value);
+    this.lorenzKnotSubject.next(q);
   }
 
   private initialiseScene(): void {
@@ -92,6 +131,11 @@ export class LorenzComponent {
     });
 
     this.resizeObserver.observe(canvas);
+
+    const geometry = new THREE.PlaneGeometry( 1, 1 );
+    const material = new THREE.MeshBasicMaterial( { color: 0xffff00, side: THREE.DoubleSide } );
+    const plane = new THREE.Mesh( geometry, material );
+    //this.scene.add( plane );
   }
 
   private animate = (): void => {
@@ -102,6 +146,7 @@ export class LorenzComponent {
   };
 
   private drawLorenzKnot(data: LorenzTrajectoryResponse): void {
+    console.log('Drawing Lorenz Knot with data:', data);
     const points = data.trajectory.map((point) => new THREE.Vector3(point[0], point[1], point[2]));
 
     const geometry = new THREE.BufferGeometry().setFromPoints(points);

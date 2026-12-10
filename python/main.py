@@ -1,11 +1,15 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
+import pyknotid
+import snappy
 
 import numpy as np
 
 from torus_knot_flow import integrate_torus_knot, A0
-from lorenz_knot import get_knot_trajectory
+from lorenz_knot import get_knot_trajectory, get_lorenz_knot
+
 
 app = FastAPI(title="Torus Knot Dynamics API")
 
@@ -24,6 +28,9 @@ class KnotRequest(BaseModel):
 
 class LorenzRequest(BaseModel):
     number_of_returns: int = Field(gt=0)
+
+class KnotDiagRequest(BaseModel):
+    name: str
 
 @app.get("/")
 def home():
@@ -52,11 +59,24 @@ def get_trajectory(request: KnotRequest):
 @app.post("/api/lorenz")
 def get_lorenz_trajectory(request: LorenzRequest):
 
-    trajectory, crossing_states = (
-        get_knot_trajectory(request.number_of_returns)
+    trajectory, crossing_states, snappy_info = (
+        get_lorenz_knot(request.number_of_returns)
     )
     orbit = np.concatenate(trajectory, axis=1)
     return {
         "number_of_returns": request.number_of_returns,
         "trajectory": orbit.T.tolist(),
+        "snappy_info": snappy_info
     }
+
+@app.post("/api/get-knot-diagram")
+def get_knot_diagram(request: KnotDiagRequest):
+    try:
+        file = "C:/Users/ucahmcg/Documents/ComputingCourse/KnotProject/TorusKnots/python/diagrams_knotinfo_snappy_svg/diagrams_knotinfo_snappy_svg/{}.svg".format(request.name)
+        print("Attempting to retrieve knot diagram for:", file)
+        return FileResponse(file, media_type="image/svg+xml")
+    except:
+        raise HTTPException(
+            status_code=404,
+            detail="Knot image not found"
+        )
